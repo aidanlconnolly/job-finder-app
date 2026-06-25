@@ -294,7 +294,7 @@ const COMPANIES = [
   { name: "Vox Media", ats: "greenhouse", slug: "voxmedia", industry: "media" },
   { name: "Axios", ats: "greenhouse", slug: "axios", industry: "media" },
   { name: "Hearst", ats: "greenhouse", slug: "hearst", industry: "media" },
-  { name: "Condé Nast", ats: "greenhouse", slug: "condenast", industry: "media" },
+  { name: "CondÃ© Nast", ats: "greenhouse", slug: "condenast", industry: "media" },
   { name: "Roblox", ats: "greenhouse", slug: "roblox", industry: "media" },
   { name: "Riot Games", ats: "greenhouse", slug: "riotgames", industry: "media" },
   { name: "Epic Games", ats: "greenhouse", slug: "epicgames", industry: "media" },
@@ -348,8 +348,8 @@ const COMPANIES = [
 
   // Early-career program boards (full-time grad / rotational programs).
   // These are dedicated greenhouse boards that aggregate a company's new-grad and
-  // associate roles in one place — useful for surfacing entry-level full-time work.
-  { name: "84.51° University Programs", ats: "greenhouse", slug: "8451university", industry: "tech" },
+  // associate roles in one place â€” useful for surfacing entry-level full-time work.
+  { name: "84.51Â° University Programs", ats: "greenhouse", slug: "8451university", industry: "tech" },
   { name: "Loop", ats: "greenhouse", slug: "loop", industry: "tech" },
   { name: "Wolt", ats: "greenhouse", slug: "wolt", industry: "consumer" },
   { name: "NFL", ats: "greenhouse", slug: "nflcareers", industry: "media" },
@@ -403,11 +403,11 @@ function decodeHtmlEntities(s) {
 // transparency laws (NYC, CA, WA, CO) mean most US tech roles include one.
 const SALARY_RX = [
   // $120,000 - $150,000   /   $120K - $150K   /   $120,000 to $150,000
-  /\$\s?(\d{2,3}(?:,\d{3})?(?:\.\d+)?\s?[Kk]?)\s?(?:-|to|—|–)\s?\$?\s?(\d{2,3}(?:,\d{3})?(?:\.\d+)?\s?[Kk]?)/,
+  /\$\s?(\d{2,3}(?:,\d{3})?(?:\.\d+)?\s?[Kk]?)\s?(?:-|to|â€”|â€“)\s?\$?\s?(\d{2,3}(?:,\d{3})?(?:\.\d+)?\s?[Kk]?)/,
   // 120K-150K
-  /(\d{2,3}\s?[Kk])\s?(?:-|to|—|–)\s?(\d{2,3}\s?[Kk])/,
+  /(\d{2,3}\s?[Kk])\s?(?:-|to|â€”|â€“)\s?(\d{2,3}\s?[Kk])/,
   // hourly: $18-$20 per hour
-  /\$\s?(\d{1,3}(?:\.\d+)?)\s?(?:-|to|—|–)\s?\$?\s?(\d{1,3}(?:\.\d+)?)\s?(?:\/|per\s)?(?:hr|hour)/i,
+  /\$\s?(\d{1,3}(?:\.\d+)?)\s?(?:-|to|â€”|â€“)\s?\$?\s?(\d{1,3}(?:\.\d+)?)\s?(?:\/|per\s)?(?:hr|hour)/i,
 ];
 function extractSalary(htmlOrText) {
   if (!htmlOrText) return null;
@@ -432,7 +432,7 @@ function extractSalary(htmlOrText) {
         return "$" + n + "K";
       };
       return {
-        display: `${fmt(lo)}–${fmt(hi)}${isHourly ? "/hr" : ""}`,
+        display: `${fmt(lo)}â€“${fmt(hi)}${isHourly ? "/hr" : ""}`,
         max: hi,             // top of range, used by the salary filter
         isHourly,            // hourly roles are excluded from the salary filter
       };
@@ -472,7 +472,7 @@ async function fetchGreenhouse(company) {
       title: j.title,
       company: company.name,
       industry: company.industry,
-      location: j.location?.name || "—",
+      location: j.location?.name || "â€”",
       url: j.absolute_url,
       department: j.departments?.[0]?.name || "",
       contentHtml: decoded,
@@ -496,7 +496,7 @@ async function fetchLever(company) {
       title: j.text,
       company: company.name,
       industry: company.industry,
-      location: j.categories?.location || "—",
+      location: j.categories?.location || "â€”",
       url: j.hostedUrl,
       department: j.categories?.team || "",
       contentHtml: desc,
@@ -559,7 +559,7 @@ function matchesSeniority(title, level) {
   if (level === "early") {
     // Early-career titles: must contain a clearly-junior signal AND not contain a clearly-senior one.
     // Note: "manager" is allowed because "Associate Brand Manager" / "Associate Product Manager" are
-    // legitimate early-career titles — we exclude only un-prefixed "manager" via the senior-block.
+    // legitimate early-career titles â€” we exclude only un-prefixed "manager" via the senior-block.
     const earlySignals = /\b(intern|associate|analyst|junior|jr\.?|entry[\s-]?level|new[\s-]?grad|graduate|early[\s-]?career|rotational|rotation|fellow(ship)?|trainee|apprentice|coordinator|assistant|specialist|campus|university|undergrad|apm|aam|amm|abm|residency|2026 grad|class of 2026|class of 2027)\b/;
     const seniorBlock = /\b(senior|sr\.?|staff|principal|director|vp|vice president|head of|chief|partner|lead engineer|lead designer|lead pm|tech lead)\b/;
     return earlySignals.test(t) && !seniorBlock.test(t);
@@ -630,7 +630,7 @@ function JobFinder() {
   useEffect(() => { lsSet(STORAGE_KEYS.filters, filters); }, [filters]);
 
   const runDiagnostic = useCallback(async () => {
-    setDiagnostic({ ok: null, msg: "Testing Anthropic Greenhouse board…" });
+    setDiagnostic({ ok: null, msg: "Testing Anthropic Greenhouse boardâ€¦" });
     const result = await fetchCompany({ name: "Anthropic", ats: "greenhouse", slug: "anthropic", industry: "ai" });
     if (result.error) {
       setDiagnostic({ ok: false, msg: `Test failed: ${result.error}.` });
@@ -703,7 +703,7 @@ function JobFinder() {
             // Already handled by requireSalary above. If requireSalary is off, we keep
             // un-disclosed roles in results so the feed doesn't silently shrink by half.
           } else if (j.salary.isHourly) {
-            // pass — hourly roles can't be compared to an annual minimum
+            // pass â€” hourly roles can't be compared to an annual minimum
           } else if (j.salary.max < filters.minSalary) {
             return false;
           }
@@ -756,7 +756,7 @@ function JobFinder() {
   };
 
   const copyJobLinks = async () => {
-    const text = visibleJobs.slice(0, 50).map(j => `${j.title} — ${j.company} (${j.location})\n${j.url}\n${summarize(j.contentHtml, 180)}\n`).join("\n");
+    const text = visibleJobs.slice(0, 50).map(j => `${j.title} â€” ${j.company} (${j.location})\n${j.url}\n${summarize(j.contentHtml, 180)}\n`).join("\n");
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) {}
   };
 
@@ -828,7 +828,7 @@ function JobFinder() {
                   <AlertTriangle size={14} style={{ color: networkErrors.length > 0 ? "#a33" : "#1a1a1a80" }} />
                   <span className="mono font-medium">
                     {networkErrors.length > 0 && <>{networkErrors.length} network error{networkErrors.length === 1 ? "" : "s"}</>}
-                    {networkErrors.length > 0 && fourOhFours.length > 0 && " · "}
+                    {networkErrors.length > 0 && fourOhFours.length > 0 && " Â· "}
                     {fourOhFours.length > 0 && <>{fourOhFours.length} slug{fourOhFours.length === 1 ? "" : "s"} auto-pruned (404)</>}
                   </span>
                 </div>
@@ -871,7 +871,7 @@ function JobFinder() {
               <div className="p-5 space-y-5">
                 <div>
                   <label className="mono text-xs uppercase tracking-wider opacity-60 block mb-2">
-                    Job function {filters.functions.length > 0 && <span className="opacity-100">· {filters.functions.length} selected</span>}
+                    Job function {filters.functions.length > 0 && <span className="opacity-100">Â· {filters.functions.length} selected</span>}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {FUNCTIONS.map(t => (
@@ -886,7 +886,7 @@ function JobFinder() {
 
                 <div>
                   <label className="mono text-xs uppercase tracking-wider opacity-60 block mb-2">
-                    Industry {filters.industries.length > 0 && <span className="opacity-100">· {filters.industries.length} selected</span>}
+                    Industry {filters.industries.length > 0 && <span className="opacity-100">Â· {filters.industries.length} selected</span>}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {INDUSTRIES.map(t => (
@@ -901,7 +901,7 @@ function JobFinder() {
 
                 <div>
                   <label className="mono text-xs uppercase tracking-wider opacity-60 block mb-2">
-                    Job type {(filters.jobTypes?.length || 0) > 0 && <span className="opacity-100">· {filters.jobTypes.length} selected</span>}
+                    Job type {(filters.jobTypes?.length || 0) > 0 && <span className="opacity-100">Â· {filters.jobTypes.length} selected</span>}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {JOB_TYPES.map(t => (
@@ -919,8 +919,8 @@ function JobFinder() {
                     <label className="mono text-xs uppercase tracking-wider opacity-60 block mb-2">Seniority</label>
                     <select value={filters.seniority} onChange={e => setFilters(f => ({ ...f, seniority: e.target.value }))} className="mono w-full px-3 py-2 text-sm border bg-transparent" style={{ borderColor: "#1a1a1a" }}>
                       <option value="any">Any level</option>
-                      <option value="early">Early career (Analyst / Associate, 0–3 yrs)</option>
-                      <option value="mid">Mid (3–6 yrs)</option>
+                      <option value="early">Early career (Analyst / Associate, 0â€“3 yrs)</option>
+                      <option value="mid">Mid (3â€“6 yrs)</option>
                       <option value="mid_senior">Senior IC / Manager (post-MBA typical)</option>
                       <option value="leadership">Director+ / Leadership</option>
                     </select>
@@ -969,7 +969,7 @@ function JobFinder() {
                   <p className="mono text-xs opacity-60 -mt-2">
                     {filters.requireSalary
                       ? <>Showing only roles with a disclosed salary band.{filters.minSalary > 0 && <> Minimum top-of-band: ${(filters.minSalary / 1000).toFixed(0)}K.</>}</>
-                      : <>Roles whose disclosed top-of-band is at least ${(filters.minSalary / 1000).toFixed(0)}K. Roles without a disclosed salary still appear — toggle <em>Require disclosed salary</em> to hide them.</>
+                      : <>Roles whose disclosed top-of-band is at least ${(filters.minSalary / 1000).toFixed(0)}K. Roles without a disclosed salary still appear â€” toggle <em>Require disclosed salary</em> to hide them.</>
                     }
                   </p>
                 )}
@@ -989,7 +989,7 @@ function JobFinder() {
               {visibleJobs.length.toLocaleString()} {visibleJobs.length === 1 ? "opening" : "openings"}
             </h2>
             {jobs.length > 0 && (
-              <div className="mono text-xs opacity-60">{jobs.length.toLocaleString()} total · {Object.keys(dismissed).length} dismissed</div>
+              <div className="mono text-xs opacity-60">{jobs.length.toLocaleString()} total Â· {Object.keys(dismissed).length} dismissed</div>
             )}
           </div>
 
@@ -997,7 +997,7 @@ function JobFinder() {
             <div className="border-2 border-dashed p-12 text-center" style={{ borderColor: "#1a1a1a40" }}>
               <p className="text-lg mb-2">Welcome.</p>
               <p className="opacity-70 mb-1 max-w-md mx-auto">Click <strong>Refresh jobs</strong> to pull live listings from {companies.length} companies.</p>
-              <p className="opacity-50 text-sm mt-2 max-w-md mx-auto">Expect 30–90 seconds. Slugs that 404 are auto-pruned, so the second refresh is faster.</p>
+              <p className="opacity-50 text-sm mt-2 max-w-md mx-auto">Expect 30â€“90 seconds. Slugs that 404 are auto-pruned, so the second refresh is faster.</p>
             </div>
           )}
 
@@ -1046,7 +1046,7 @@ function JobCard({ job, isSaved, onSave, onDismiss }) {
           <div className="mono flex items-center gap-3 text-sm opacity-70 mb-3 flex-wrap">
             <span className="flex items-center gap-1"><Building2 size={11} /> {job.company}</span>
             <span className="flex items-center gap-1"><MapPin size={11} /> {job.location}</span>
-            {job.department && <span className="opacity-70">· {job.department}</span>}
+            {job.department && <span className="opacity-70">Â· {job.department}</span>}
             <span className="px-1.5 py-0.5 text-[10px] uppercase tracking-wider" style={{ background: "#1a1a1a15", color: "#1a1a1a" }}>{industryLabel}</span>
             {job.jobType && job.jobType !== "fulltime" && (
               <span className="px-1.5 py-0.5 text-[10px] uppercase tracking-wider" style={{ background: "#1a1a1a", color: "#f5f1ea" }}>
@@ -1120,7 +1120,7 @@ function AddCompanyForm({ onAdd }) {
       </div>
       <button onClick={submit} className="mono px-3 py-1.5 text-sm" style={{ background: "#1a1a1a", color: "#f5f1ea" }}>Add</button>
       <p className="md:col-span-5 text-xs opacity-60 mt-1">
-        Find the slug in the board URL: <code>boards.greenhouse.io/<b>SLUG</b></code> · <code>jobs.lever.co/<b>SLUG</b></code>
+        Find the slug in the board URL: <code>boards.greenhouse.io/<b>SLUG</b></code> Â· <code>jobs.lever.co/<b>SLUG</b></code>
       </p>
     </div>
   );
